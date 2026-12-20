@@ -14,6 +14,8 @@ info.txt (key: value, UTF-8):
   date: 11.05.2026                (optional, harvest date)
   color: selective                (selective = B&W + coloured bananas, full = keep photo as is)
   focus: 0.5                      (optional, 0 = keep left side of photo, 1 = right side)
+  quote_marks: no                 (use when the card text is Wagh Agro's own line, not the farmer's words)
+  crop_bottom: 140                (optional, pixels to cut from the bottom, e.g. a camera watermark)
 Needs logo.png and Mukta-700.ttf / Mukta-800.ttf next to this script.
 """
 import os, sys
@@ -65,6 +67,8 @@ def main(info_path, out):
     info = read_info(info_path)
     base = os.path.dirname(os.path.abspath(info_path))
     ph = ImageOps.exif_transpose(Image.open(os.path.join(base, info["photo"]))).convert("RGB")
+    cb = int(info.get("crop_bottom", 0))
+    if cb: ph = ph.crop((0, 0, ph.width, ph.height - cb))
     focus = float(info.get("focus", 0.5))
     ph = ImageOps.fit(ph, (W * S, H * S), Image.LANCZOS, centering=(focus, 0.4))
     if info.get("color", "selective") == "selective":
@@ -85,7 +89,9 @@ def main(info_path, out):
     cx0, cx1 = 380 * S, (W - 40) * S
     pad = 30 * S
     qf = F(700, 31); nf = F(800, 27); hf = F(800, 25)
-    quote = "“" + info["quote"].strip("\"“”") + "”"
+    quote = info["quote"].strip("\"“”")
+    if info.get("quote_marks", "yes") != "no":
+        quote = "“" + quote + "”"
     lines = wrap(d, quote, qf, cx1 - cx0 - 2 * pad)
     if len(lines) > 6:
         qf = F(700, 27); lines = wrap(d, quote, qf, cx1 - cx0 - 2 * pad)
@@ -102,8 +108,12 @@ def main(info_path, out):
     for ln in lines:
         d.text((cx0 + pad, y), ln, font=qf, fill=GREEN_T); y += lh_q
     y += 26 * S
-    d.rectangle([cx0 + pad, y + nf.size // 2 - 2 * S, cx0 + pad + 26 * S, y + nf.size // 2 + 2 * S], fill=INK)
-    d.text((cx0 + pad + 40 * S, y), name_line, font=nf, fill=INK); y += int(nf.size * 1.3)
+    if info.get("quote_marks", "yes") != "no":
+        d.rectangle([cx0 + pad, y + nf.size // 2 - 2 * S, cx0 + pad + 26 * S, y + nf.size // 2 + 2 * S], fill=INK)
+        d.text((cx0 + pad + 40 * S, y), name_line, font=nf, fill=INK)
+    else:  # card text is Wagh Agro's line, so do not attribute it to the farmer
+        d.text((cx0 + pad, y), "शेतकरी: " + name_line, font=nf, fill=INK)
+    y += int(nf.size * 1.3)
     if harvest:
         d.text((cx0 + pad, y), harvest, font=hf, fill=INK)
 
