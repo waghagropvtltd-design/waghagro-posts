@@ -18,7 +18,25 @@ def soft_edges(ph,top,bottom):
     for i in range(bottom): d.line([(0,ph.height-1-i),(ph.width,ph.height-1-i)],fill=int(255*i/bottom))
     return m
 
-def make(path,CW,CH,out,date,title_y,top_h):
+HERE=os.path.dirname(os.path.abspath(__file__))
+DAYS=['सोमवार','मंगळवार','बुधवार','गुरुवार','शुक्रवार','शनिवार','रविवार']
+MONTHS=['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर']
+def mr(n): return str(n).translate(str.maketrans('0123456789','०१२३४५६७८९'))
+def today_mr():
+    import datetime; d=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5,minutes=30))).date()
+    return f"{DAYS[d.weekday()]}, {mr(d.day)} {MONTHS[d.month-1]} {mr(d.year)}"
+def next_tagline():
+    """Every packing post gets a NEW English tagline: first unused line of taglines.txt, logged in taglines_used.txt."""
+    bank=[l.strip() for l in open(os.path.join(HERE,'taglines.txt'),encoding='utf-8') if '|' in l]
+    up=os.path.join(HERE,'taglines_used.txt'); used=set(l.strip() for l in open(up,encoding='utf-8')) if os.path.exists(up) else set()
+    pick=next((b for b in bank if b not in used),bank[0])
+    open(up,'a',encoding='utf-8').write(pick+'\n')
+    return [x.strip() for x in pick.split('|')]
+def fitfont(d,text,maxw,size=96):
+    while size>60 and d.textlength(text,font=F(800,size))>s(maxw): size-=2
+    return F(800,size)
+
+def make(path,CW,CH,out,date,title_y,top_h,tag=("Quality First.","Quality Always.")):
     W2,H2=CW*S,CH*S
     bg=graded((W2,H2),path=path).filter(ImageFilter.GaussianBlur(s(34)))
     img=Image.blend(bg,Image.new('RGB',bg.size,(8,22,13)),0.55).convert('RGBA')
@@ -39,8 +57,9 @@ def make(path,CW,CH,out,date,title_y,top_h):
     img.alpha_composite(Image.merge('RGBA',(*Image.new('RGB',(W2,s(top_h)),(6,18,10)).split(),g.resize((W2,s(top_h))))),(0,0))
     fade_bottom(img,s(230))
     d=ImageDraw.Draw(img); y=s(title_y)
-    d.text((s(60),y),"Quality First.",font=F(800,96),fill=(255,255,255))
-    d.text((s(60),y+s(112)),"Quality Always.",font=F(800,96),fill=GOLD)
+    l1,l2=tag; f=min([fitfont(d,l1,900),fitfont(d,l2,900)],key=lambda x:x.size)   # same size for both lines
+    d.text((s(60),y),l1,font=f,fill=(255,255,255))
+    d.text((s(60),y+s(112)),l2,font=f,fill=GOLD)
     d.rectangle([s(64),y+s(290),s(200),y+s(296)],fill=GOLD)          # gold rule, clear gap under the title
     d.text((s(60),y+s(318)),"दर्जेदार पॅकिंग हीच वाघ ॲग्रोची ओळख",font=F(700,36),fill=(242,242,235))
     d.text((s(60),y+s(374)),"आजची पॅकिंग • "+date,font=F(400,26),fill=(215,224,216))
@@ -48,8 +67,11 @@ def make(path,CW,CH,out,date,title_y,top_h):
     footer(img); img.convert('RGB').resize((CW,CH),Image.LANCZOS).save(out,quality=96)
 
 if __name__=='__main__':
+    # python packing_final.py <photo> <out_prefix> ["Line one|Line two"] ["Marathi date"]
     p=sys.argv[1] if len(sys.argv)>1 else PHOTO
     o=sys.argv[2] if len(sys.argv)>2 else 'packing'
-    dt=sys.argv[3] if len(sys.argv)>3 else "सोमवार, २१ डिसेंबर २०२६"
-    make(p,1080,1350,o+'_post.png',dt,150,700)    # feed 4:5
-    make(p,1080,1920,o+'_story.png',dt,230,880)   # story 9:16
+    tag=[x.strip() for x in sys.argv[3].split('|')] if len(sys.argv)>3 and sys.argv[3] else next_tagline()
+    dt=sys.argv[4] if len(sys.argv)>4 else today_mr()
+    make(p,1080,1350,o+'_post.png',dt,150,700,tag)    # feed 4:5
+    make(p,1080,1920,o+'_story.png',dt,230,880,tag)   # story 9:16
+    print('tagline:',' / '.join(tag),'| date:',dt)
