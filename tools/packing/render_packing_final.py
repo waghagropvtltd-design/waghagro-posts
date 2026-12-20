@@ -32,8 +32,8 @@ def make(path,CW,CH,out,date,title_y,top_h):
         ph=fit_photo(path,W2,H2); text_bottom=s(title_y+440)
         free=H2-s(150)-text_bottom                      # space between text and footer
         y=text_bottom+max(0,(free-ph.height)//2) if ph.height<free else H2-s(150)-ph.height
-        y=max(s(title_y+400),y)
-        img.paste(ph,(0,y),soft_edges(ph,s(40),s(40)))
+        y=max(s(title_y+400),y); y=min(y,H2-ph.height)   # never push the photo off the canvas
+        img.paste(ph,(0,y),soft_edges(ph,s(110),s(90)))
     g=Image.new('L',(1,s(top_h)))
     for yy in range(s(top_h)): g.putpixel((0,yy),int(215*(1-yy/s(top_h))**1.25))
     img.alpha_composite(Image.merge('RGBA',(*Image.new('RGB',(W2,s(top_h)),(6,18,10)).split(),g.resize((W2,s(top_h))))),(0,0))
