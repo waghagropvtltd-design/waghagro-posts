@@ -12,7 +12,8 @@ info.txt (key: value, UTF-8):
   village: निमगाव
   boxes: 614                      (optional, harvested boxes)
   date: 11.05.2026                (optional, harvest date)
-  color: selective                (selective = B&W + coloured bananas, full = keep photo as is)
+  color: selective                (selective = B&W with bananas + people in colour, full = keep photo as is)
+  people_color: yes               (no = only bananas in colour)
   focus: 0.5                      (optional, 0 = keep left side of photo, 1 = right side)
   quote_marks: no                 (use when the card text is Wagh Agro's own line, not the farmer's words)
   crop_bottom: 140                (optional, pixels to cut from the bottom, e.g. a camera watermark)
@@ -40,15 +41,40 @@ def read_info(path):
     return info
 
 
-def selective(img):
-    """Grey everything except light yellow-green banana skin."""
+def person_mask(img):
+    """Mask of the people in the photo (rembg u2net_human_seg). Empty mask if rembg is missing."""
+    try:
+        from rembg import new_session, remove
+        m = remove(img, session=new_session("u2net_human_seg"), only_mask=True)
+        return m.convert("L")
+    except Exception as e:
+        print("person mask skipped:", e, file=sys.stderr)
+        return Image.new("L", img.size, 0)
+
+
+def selective(img, keep_people=True):
+    """Grey everything except the banana bunches (solid, no grey holes) and the people."""
+    import cv2
+    from scipy import ndimage
     hsv = np.asarray(img.convert("HSV")).astype(np.int16)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    # PIL hue 0-255: yellow ~ 43, green ~ 85. Bananas: bright, saturated yellow-green.
-    m = ((h >= 34) & (h <= 80) & (s >= 95) & (v >= 115)).astype(np.uint8) * 255
-    mask = Image.fromarray(m, "L").filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(3))
-    grey = ImageOps.grayscale(img)
-    grey = ImageOps.autocontrast(grey, cutoff=1).convert("RGB")
+    # banana skin: yellow-green, saturated, bright enough
+    m = ((h >= 30) & (h <= 85) & (s >= 80) & (v >= 90)).astype(np.uint8)
+    k = max(3, img.width // 140) | 1
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    m = ndimage.binary_fill_holes(m).astype(np.uint8)
+    # drop small specks (leaves, grass) and keep only big banana areas
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(m)
+    min_area = img.width * img.height // 900
+    keep = np.zeros(n, np.uint8); keep[1:][stats[1:, cv2.CC_STAT_AREA] >= min_area] = 1
+    m = keep[lab] * 255
+    mask = Image.fromarray(m.astype(np.uint8), "L")
+    if keep_people:
+        pm = person_mask(img).point(lambda x: 255 if x > 110 else 0)
+        mask = Image.fromarray(np.maximum(np.asarray(mask), np.asarray(pm)), "L")
+    mask = mask.filter(ImageFilter.GaussianBlur(max(2, img.width // 700)))
+    grey = ImageOps.autocontrast(ImageOps.grayscale(img), cutoff=1).convert("RGB")
     out = grey.copy(); out.paste(img, (0, 0), mask)
     return out
 
@@ -72,7 +98,7 @@ def main(info_path, out):
     focus = float(info.get("focus", 0.5))
     ph = ImageOps.fit(ph, (W * S, H * S), Image.LANCZOS, centering=(focus, 0.4))
     if info.get("color", "selective") == "selective":
-        ph = selective(ph)
+        ph = selective(ph, keep_people=info.get("people_color", "yes") != "no")
     img = ph
     # soft dark band at the bottom for the footer text
     band = Image.new("L", (1, 160 * S))
