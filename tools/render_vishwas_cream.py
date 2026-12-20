@@ -1,0 +1,116 @@
+"""Approved विश्वास cream-card template. Usage: python3 render_vishwas_cream.py info.txt out.png"""
+import numpy as np, cv2, os, sys
+from scipy import ndimage
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter, ImageEnhance
+T=os.path.dirname(os.path.abspath(__file__))
+W,H,S=1080,1350,2
+def F(w,z): return ImageFont.truetype(f'{T}/Mukta-{w}.ttf',int(z*S),layout_engine=ImageFont.Layout.RAQM)
+def s(v): return int(v*S)
+GOLD=(244,183,49); CREAM=(251,246,232); DG=(14,59,46); DG2=(11,46,34); INK=(30,50,38)
+
+def graded_photo(path, crop_bottom=140, focus=0.9):
+    ph=Image.open(path).convert('RGB'); ph=ph.crop((0,0,ph.width,ph.height-crop_bottom))
+    ph=ImageOps.fit(ph,(W*S,H*S),Image.LANCZOS,centering=(focus,0.4))
+    if True:
+        from rembg import new_session, remove
+        pm=remove(ph,session=new_session('u2net_human_seg'),only_mask=True).convert('L')
+    hsv=np.asarray(ph.convert('HSV')).astype(np.int16); h,sa,v=hsv[...,0],hsv[...,1],hsv[...,2]
+    m=((h>=30)&(h<=85)&(sa>=80)&(v>=90)).astype(np.uint8)
+    m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
+    k=ph.width//140|1
+    m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k)))
+    m=ndimage.binary_fill_holes(m).astype(np.uint8)
+    n,lab,st,_=cv2.connectedComponentsWithStats(m); keep=np.zeros(n,np.uint8); keep[1:][st[1:,cv2.CC_STAT_AREA]>=ph.width*ph.height//900]=1
+    strict=keep[lab]
+    # looser green mask (stalks, darker fruit) kept only where it touches the strict banana mask
+    loose=((h>=22)&(h<=100)&(sa>=40)&(v>=35)).astype(np.uint8)
+    loose=cv2.morphologyEx(loose,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k)))
+    pass
+    n2,lab2=cv2.connectedComponents(np.maximum(loose,strict))
+    ids=np.unique(lab2[strict>0]); ids=ids[ids>0]
+    m=np.isin(lab2,ids).astype(np.uint8)*255
+    pmb=(np.asarray(pm)>110).astype(np.uint8)*255
+    mask=Image.fromarray(np.maximum(m,pmb).astype(np.uint8),'L').filter(ImageFilter.GaussianBlur(3))
+    # colour part: richer but natural
+    col=ImageEnhance.Color(ph).enhance(1.18); col=ImageEnhance.Contrast(col).enhance(1.06)
+    # B&W part: soft matte, slightly warm, gentle S-curve
+    g=np.asarray(ImageOps.grayscale(ph)).astype(np.float32)/255
+    g=np.clip((g-0.5)*1.12+0.5,0,1); g=0.07+0.88*g
+    rgb=np.stack([g*1.02,g*1.0,g*0.95],-1)
+    bw=Image.fromarray((np.clip(rgb,0,1)*255).astype(np.uint8))
+    out=bw.copy(); out.paste(col,(0,0),mask)
+    # vignette
+    yy,xx=np.mgrid[0:H*S,0:W*S]; d=np.sqrt(((xx-W*S/2)/(W*S/2))**2+((yy-H*S*0.42)/(H*S*0.62))**2)
+    vig=np.clip(1-0.28*np.clip(d-0.55,0,1)**1.4,0,1)
+    out=Image.fromarray((np.asarray(out).astype(np.float32)*vig[...,None]).astype(np.uint8))
+    return out.convert('RGBA')
+
+def logo(img, badge=False, x=None, y=None, h=150):
+    lg=Image.open(f'{T}/logo.png').convert('RGBA'); lh=s(h); lw=int(lg.width*lh/lg.height); lg=lg.resize((lw,lh),Image.LANCZOS)
+    x=W*S-lw-s(26) if x is None else x; y=s(20) if y is None else y
+    if badge:
+        ImageDraw.Draw(img).rounded_rectangle([x-s(12),y-s(8),x+lw+s(12),y+lh+s(8)],radius=s(18),fill=CREAM+(230,))
+    img.alpha_composite(lg,(x,y))
+
+def footer(img, color=(240,240,235), y=H-34):
+    d=ImageDraw.Draw(img); ff=F(700,25)
+    d.text((s(30),s(y)),"वाघ ॲग्रो प्रा. लि.",font=ff,fill=color,anchor='lm')
+    d.text((s(W-30),s(y)),"संपर्क करा: 8390002226 / 7448041444",font=ff,fill=color,anchor='rm')
+
+def fade(img, top, color=(6,20,12), alpha=235, power=1.3):
+    hh=H*S-top; band=Image.new('L',(1,hh))
+    for y in range(hh): band.putpixel((0,y),int(alpha*min(1,(y/(hh*0.55)))**power))
+    img.alpha_composite(Image.merge('RGBA',(*Image.new('RGB',(W*S,hh),color).split(),band.resize((W*S,hh)))),(0,top))
+
+def wrap(d,t,f,mw):
+    L,c=[], ''
+    for w in t.split():
+        x=(c+' '+w).strip()
+        if d.textlength(x,font=f)<=mw: c=x
+        else: L.append(c); c=w
+    if c: L.append(c)
+    return L
+
+def save(img,name): img.convert('RGB').resize((W,H),Image.LANCZOS).save(name)
+
+
+
+def read_info(path):
+    info={}
+    for line in open(path,encoding='utf-8'):
+        if ':' in line and not line.strip().startswith('#'):
+            k,v=line.split(':',1); info[k.strip().lower()]=v.strip()
+    return info
+
+DEV=str.maketrans('0123456789','०१२३४५६७८९')
+
+def render(info_path,out):
+    """'विश्वास' cream-card post (approved by Suyog 21 Dec 2026).
+    info.txt: photo, quote (farmer's OWN words), name, village, boxes, crop_bottom (opt), focus (opt)."""
+    info=read_info(info_path); base_dir=os.path.dirname(os.path.abspath(info_path))
+    QUOTE=info['quote'].strip('"“”'); NAME=info['name']; PLACE=info.get('village','')
+    BOX=info.get('boxes','').translate(DEV)
+    img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)))
+    fade(img,s(900),alpha=170)
+    _d=ImageDraw.Draw(img); tw=s(W-92-(300 if BOX else 130)); _L=wrap(_d,QUOTE,F(700,32),tw)
+    cx0,cx1,cy1=s(46),s(W-46),s(H-84); cy0=cy1-max(s(36)+len(_L)*s(47)+s(84),s(210))
+    sh=Image.new('RGBA',(cx1-cx0+s(60),cy1-cy0+s(60)),(0,0,0,0))
+    ImageDraw.Draw(sh).rounded_rectangle([s(30),s(36),sh.width-s(30),sh.height-s(24)],radius=s(24),fill=(0,0,0,150))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(14))),(cx0-s(30),cy0-s(30)))
+    d=ImageDraw.Draw(img)
+    d.rounded_rectangle([cx0,cy0,cx1,cy1],radius=s(24),fill=CREAM)
+    d.rounded_rectangle([cx0,cy0,cx0+s(14),cy1],radius=s(7),fill=(18,85,43))
+    d.text((cx0+s(40),cy0+s(2)),"“",font=F(800,104),fill=GOLD)
+    qf=F(700,32); y=cy0+s(34)
+    for ln in _L:
+        d.text((cx0+s(104),y),ln,font=qf,fill=(18,85,43)); y+=s(47)
+    d.text((cx0+s(104),y+s(14)),NAME+(", "+PLACE if PLACE else ""),font=F(800,29),fill=INK)
+    if BOX:
+        bx,by,r=cx1-s(110),(cy0+cy1)//2,s(82)
+        d.ellipse([bx-r,by-r,bx+r,by+r],fill=(18,85,43)); d.ellipse([bx-r+s(7),by-r+s(7),bx+r-s(7),by+r-s(7)],outline=GOLD,width=s(2))
+        d.text((bx,by-s(12)),BOX,font=F(800,46),fill=GOLD,anchor='mm')
+        d.text((bx,by+s(30)),"बॉक्स",font=F(700,22),fill=CREAM,anchor='mm')
+    logo(img,badge=True,h=130); footer(img); save(img,out); print('saved',out)
+
+if __name__=='__main__':
+    render(sys.argv[1],sys.argv[2])
