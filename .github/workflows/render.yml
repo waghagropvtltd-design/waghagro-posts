@@ -1,0 +1,39 @@
+name: Render posts
+on:
+  push:
+    paths:
+      - "posts/**.json"
+      - "tools/render_spec.py"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install fonts and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-freefont-ttf libraqm0 libfribidi0 libharfbuzz0b
+          pip install -q pillow
+          python -c "from PIL import features; assert features.check('raqm'), 'raqm missing'; print('raqm ok')"
+      - name: Render every spec whose PNG is missing or older
+        run: |
+          for j in $(git ls-files "posts/*.json"); do
+            p="${j%.json}.png"
+            if [ ! -f "$p" ] || [ "$(git log -1 --format=%ct -- "$j")" -gt "$(git log -1 --format=%ct -- "$p" 2>/dev/null || echo 0)" ]; then
+              python tools/render_spec.py "$j"
+            fi
+          done
+      - name: Commit images
+        run: |
+          git config user.name "Wagh Agro"
+          git config user.email "waghagropvtltd@gmail.com"
+          git add posts
+          git diff --cached --quiet || (git commit -m "Render post images" && git push)
