@@ -83,7 +83,7 @@ def fact(sp):
     GOLD = (244, 183, 49); CREAM = (251, 246, 232); INK = (30, 50, 38); MUTED = (95, 115, 100); FMUTED = (190, 214, 196)
     M = s(80); R = W - M
     img = Image.new("RGB", (W, H), CREAM); d = ImageDraw.Draw(img)
-    d.text((s(640), s(-90)), "?", font=F(MM, 900), fill=(240, 230, 200))
+    d.text((s(640), s(230)), "?", font=F(FB, 900), fill=(240, 230, 200))
     d.rectangle([0, 0, s(18), H], fill=GREEN)
     d.text((M, s(60)), "शेतकरी न्यूज", font=F(MM, 34), fill=GREEN)
     d.text((M + s(2), s(104)), sp.get("subtitle", "शेती ज्ञान • पाणी • तंत्रज्ञान"), font=F(MR, 20), fill=MUTED)
@@ -94,7 +94,7 @@ def fact(sp):
     d.rounded_rectangle([M, tb0, R, tb1], radius=s(28), fill=GREEN)
     cy = (tb0 + tb1) // 2; cx = M + s(87)
     d.ellipse([cx - s(57), cy - s(57), cx + s(57), cy + s(57)], fill=GOLD)
-    d.text((cx, cy + s(6)), "?", font=F(MM, 84), fill=GREEN_D, anchor="mm")
+    d.text((cx, cy + s(6)), "?", font=F(FB, 84), fill=GREEN_D, anchor="mm")
     tx = cx + s(87)
     d.text((tx, cy - s(4)), "तुम्हाला हे", font=F(MM, 46), fill=CREAM, anchor="ls")
     d.text((tx, cy + s(52)), "माहित आहे का?", font=F(MM, 46), fill=GOLD, anchor="ls")
