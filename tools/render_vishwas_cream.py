@@ -8,8 +8,8 @@ def F(w,z): return ImageFont.truetype(f'{T}/Mukta-{w}.ttf',int(z*S),layout_engin
 def s(v): return int(v*S)
 GOLD=(244,183,49); CREAM=(251,246,232); DG=(14,59,46); DG2=(11,46,34); INK=(30,50,38)
 
-def graded_photo(path, crop_bottom=140, focus=0.9):
-    ph=Image.open(path).convert('RGB'); ph=ph.crop((0,0,ph.width,ph.height-crop_bottom))
+def graded_photo(path, crop_bottom=140, focus=0.9, crop_top=0, main_only=False):
+    ph=Image.open(path).convert('RGB'); ph=ph.crop((0,crop_top,ph.width,ph.height-crop_bottom))
     ph=ImageOps.fit(ph,(W*S,H*S),Image.LANCZOS,centering=(focus,0.4))
     if True:
         from rembg import new_session, remove
@@ -30,6 +30,10 @@ def graded_photo(path, crop_bottom=140, focus=0.9):
     ids=np.unique(lab2[strict>0]); ids=ids[ids>0]
     m=np.isin(lab2,ids).astype(np.uint8)*255
     pmb=(np.asarray(pm)>110).astype(np.uint8)*255
+    if main_only:  # colour only the main (largest) person, others stay B&W (21 Dec: farmer only)
+        n3,lab3,st3,_=cv2.connectedComponentsWithStats((pmb>0).astype(np.uint8))
+        if n3>1:
+            big=1+int(np.argmax(st3[1:,cv2.CC_STAT_AREA])); pmb=((lab3==big)*255).astype(np.uint8)
     mask=Image.fromarray(np.maximum(m,pmb).astype(np.uint8),'L').filter(ImageFilter.GaussianBlur(3))
     # colour part: richer but natural
     col=ImageEnhance.Color(ph).enhance(1.18); col=ImageEnhance.Contrast(col).enhance(1.06)
@@ -90,7 +94,7 @@ def render(info_path,out):
     info=read_info(info_path); base_dir=os.path.dirname(os.path.abspath(info_path))
     QUOTE=info['quote'].strip('"“”'); NAME=info['name']; PLACE=info.get('village','')
     BOX=info.get('boxes','').translate(DEV)
-    img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)))
+    img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)),int(info.get('crop_top',0)),info.get('main_only','').lower() in ('yes','true','1'))
     fade(img,s(900),alpha=170)
     _d=ImageDraw.Draw(img); tw=s(W-92-(300 if BOX else 130)); _L=wrap(_d,QUOTE,F(700,32),tw)
     cx0,cx1,cy1=s(46),s(W-46),s(H-84); cy0=cy1-max(s(36)+len(_L)*s(47)+s(84),s(210))
