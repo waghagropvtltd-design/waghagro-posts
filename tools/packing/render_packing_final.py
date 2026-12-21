@@ -47,11 +47,17 @@ def make(path,CW,CH,out,date,title_y,top_h,tag=("Quality First.","Quality Always
         sh=Image.new('RGBA',(ph.width+s(90),H2),(0,0,0,0)); ImageDraw.Draw(sh).rectangle([s(45),0,ph.width+s(45),H2],fill=(0,0,0,190))
         img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(22))),(x-s(45),0)); img.paste(ph,(x,0))
     else:               # horizontal: full width, sits under the headline block
-        ph=fit_photo(path,W2,H2); text_bottom=s(title_y+440)
+        ph=fit_photo(path,W2,H2)
+        if CH==1350:   # 21 Dec (Suyog): feed post, middle photo much bigger, fade starts higher; fill the band under the text, trim only the sides
+            band=H2-s(118)-s(title_y+345); r=band/ph.height
+            if r>1:
+                big=ph.resize((int(ph.width*r),band),Image.LANCZOS); cx=(big.width-W2)//2; ph=big.crop((cx,0,cx+W2,band))
+            img.paste(ph,(0,s(title_y+345)),soft_edges(ph,s(170),s(80)))
+        text_bottom=s(title_y+440)
         free=H2-s(150)-text_bottom                      # space between text and footer
         y=text_bottom+max(0,(free-ph.height)//2) if ph.height<free else H2-s(150)-ph.height
         y=max(s(title_y+400),y); y=min(y,H2-ph.height)   # never push the photo off the canvas
-        img.paste(ph,(0,y),soft_edges(ph,s(110),s(90)))
+        if CH!=1350: img.paste(ph,(0,y),soft_edges(ph,s(110),s(90)))
     g=Image.new('L',(1,s(top_h)))
     for yy in range(s(top_h)): g.putpixel((0,yy),int(215*(1-yy/s(top_h))**1.25))
     img.alpha_composite(Image.merge('RGBA',(*Image.new('RGB',(W2,s(top_h)),(6,18,10)).split(),g.resize((W2,s(top_h))))),(0,0))
@@ -60,9 +66,9 @@ def make(path,CW,CH,out,date,title_y,top_h,tag=("Quality First.","Quality Always
     l1,l2=tag; f=min([fitfont(d,l1,900),fitfont(d,l2,900)],key=lambda x:x.size)   # same size for both lines
     d.text((s(60),y),l1,font=f,fill=(255,255,255))
     d.text((s(60),y+s(112)),l2,font=f,fill=GOLD)
-    d.rectangle([s(64),y+s(290),s(200),y+s(296)],fill=GOLD)          # gold rule, clear gap under the title
-    d.text((s(60),y+s(318)),"दर्जेदार पॅकिंग हीच वाघ ॲग्रोची ओळख",font=F(700,36),fill=(242,242,235))
-    d.text((s(60),y+s(374)),"आजची पॅकिंग • "+date,font=F(400,26),fill=(215,224,216))
+    d.rectangle([s(64),y+s(262),s(200),y+s(268)],fill=GOLD)          # gold rule, clear gap under the title
+    d.text((s(60),y+s(284)),"दर्जेदार पॅकिंग हीच वाघ ॲग्रोची ओळख",font=F(700,36),fill=(242,242,235))
+    d.text((s(60),y+s(338)),"आजची पॅकिंग • "+date,font=F(400,26),fill=(215,224,216))
     logo(img); ImageDraw.Draw(img).text((W2//2,H2-s(86)),"@waghagro",font=F(700,32),fill=(255,255,255,150),anchor='mm')
     footer(img); img.convert('RGB').resize((CW,CH),Image.LANCZOS).save(out,quality=96)
 
@@ -72,6 +78,6 @@ if __name__=='__main__':
     o=sys.argv[2] if len(sys.argv)>2 else 'packing'
     tag=[x.strip() for x in sys.argv[3].split('|')] if len(sys.argv)>3 and sys.argv[3] else next_tagline()
     dt=sys.argv[4] if len(sys.argv)>4 else today_mr()
-    make(p,1080,1350,o+'_post.png',dt,150,700,tag)    # feed 4:5
+    make(p,1080,1350,o+'_post.png',dt,125,640,tag)    # feed 4:5
     make(p,1080,1920,o+'_story.png',dt,230,880,tag)   # story 9:16
     print('tagline:',' / '.join(tag),'| date:',dt)
