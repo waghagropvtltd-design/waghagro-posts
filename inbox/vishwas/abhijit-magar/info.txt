@@ -5,5 +5,5 @@ village:
 boxes: 2472
 date: 20.12.2026
 crop_top: 300
-main_only: yes
+color: full
 focus: 0.3

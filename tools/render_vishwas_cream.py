@@ -8,9 +8,19 @@ def F(w,z): return ImageFont.truetype(f'{T}/Mukta-{w}.ttf',int(z*S),layout_engin
 def s(v): return int(v*S)
 GOLD=(244,183,49); CREAM=(251,246,232); DG=(14,59,46); DG2=(11,46,34); INK=(30,50,38)
 
-def graded_photo(path, crop_bottom=140, focus=0.9, crop_top=0, main_only=False):
+def graded_photo(path, crop_bottom=140, focus=0.9, crop_top=0, main_only=False, full_color=False):
     ph=Image.open(path).convert('RGB'); ph=ph.crop((0,crop_top,ph.width,ph.height-crop_bottom))
     ph=ImageOps.fit(ph,(W*S,H*S),Image.LANCZOS,centering=(focus,0.4))
+    if full_color:  # 21 Dec (Suyog): whole photo in colour, only a clean colour grade, nothing cut out
+        a=np.asarray(ph).astype(np.float32)/255
+        a=np.clip((a-0.5)*1.07+0.5,0,1)                      # gentle contrast
+        a=a*np.array([1.025,1.0,0.965])                       # slightly warm
+        a=np.clip(a,0,1)**0.97                                # lift shadows a touch
+        out=ImageEnhance.Color(Image.fromarray((a*255).astype(np.uint8))).enhance(1.12)
+        out=out.filter(ImageFilter.UnsharpMask(radius=2,percent=40,threshold=3))
+        yy,xx=np.mgrid[0:H*S,0:W*S]; d=np.sqrt(((xx-W*S/2)/(W*S/2))**2+((yy-H*S*0.42)/(H*S*0.62))**2)
+        vig=np.clip(1-0.22*np.clip(d-0.6,0,1)**1.4,0,1)
+        return Image.fromarray((np.asarray(out).astype(np.float32)*vig[...,None]).astype(np.uint8)).convert('RGBA')
     if True:
         from rembg import new_session, remove
         pm=remove(ph,session=new_session('u2net_human_seg'),only_mask=True).convert('L')
@@ -94,7 +104,7 @@ def render(info_path,out):
     info=read_info(info_path); base_dir=os.path.dirname(os.path.abspath(info_path))
     QUOTE=info['quote'].strip('"“”'); NAME=info['name']; PLACE=info.get('village','')
     BOX=info.get('boxes','').translate(DEV)
-    img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)),int(info.get('crop_top',0)),info.get('main_only','').lower() in ('yes','true','1'))
+    img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)),int(info.get('crop_top',0)),info.get('main_only','').lower() in ('yes','true','1'),info.get('color','').lower()=='full')
     fade(img,s(900),alpha=170)
     _d=ImageDraw.Draw(img); tw=s(W-92-(300 if BOX else 130)); _L=wrap(_d,QUOTE,F(700,32),tw)
     cx0,cx1,cy1=s(46),s(W-46),s(H-84); cy0=cy1-max(s(36)+len(_L)*s(47)+s(84),s(210))
