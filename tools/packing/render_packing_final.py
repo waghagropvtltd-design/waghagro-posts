@@ -48,16 +48,11 @@ def make(path,CW,CH,out,date,title_y,top_h,tag=("Quality First.","Quality Always
         img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(22))),(x-s(45),0)); img.paste(ph,(x,0))
     else:               # horizontal: full width, sits under the headline block
         ph=fit_photo(path,W2,H2)
-        if CH==1350:   # 21 Dec (Suyog): feed post, middle photo much bigger, fade starts higher; fill the band under the text, trim only the sides
-            band=H2-s(118)-s(title_y+345); r=band/ph.height
-            if r>1:
-                big=ph.resize((int(ph.width*r),band),Image.LANCZOS); cx=(big.width-W2)//2; ph=big.crop((cx,0,cx+W2,band))
-            img.paste(ph,(0,s(title_y+345)),soft_edges(ph,s(170),s(80)))
-        text_bottom=s(title_y+440)
+        text_bottom=s(title_y+390)   # 21 Dec (Suyog): photo never zoomed, as is; text block sits a little higher
         free=H2-s(150)-text_bottom                      # space between text and footer
         y=text_bottom+max(0,(free-ph.height)//2) if ph.height<free else H2-s(150)-ph.height
-        y=max(s(title_y+400),y); y=min(y,H2-ph.height)   # never push the photo off the canvas
-        if CH!=1350: img.paste(ph,(0,y),soft_edges(ph,s(110),s(90)))
+        y=max(s(title_y+360),y); y=min(y,H2-ph.height)   # never push the photo off the canvas
+        img.paste(ph,(0,y),soft_edges(ph,s(110),s(90)))
     g=Image.new('L',(1,s(top_h)))
     for yy in range(s(top_h)): g.putpixel((0,yy),int(215*(1-yy/s(top_h))**1.25))
     img.alpha_composite(Image.merge('RGBA',(*Image.new('RGB',(W2,s(top_h)),(6,18,10)).split(),g.resize((W2,s(top_h))))),(0,0))
