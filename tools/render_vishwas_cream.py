@@ -121,26 +121,28 @@ def render(info_path,out):
     BOX=info.get('boxes','').translate(DEV)
     img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)),int(info.get('crop_top',0)),info.get('main_only','').lower() in ('yes','true','1'),info.get('color','').lower()=='full',float(info['lift']) if info.get('lift') else None)
     fade(img,s(900),alpha=170)
-    _d=ImageDraw.Draw(img); tw=s(W-92-(300 if BOX else 130)); _L=wrap(_d,QUOTE,F(700,32),tw)
-    cx0,cx1,cy1=s(46),s(W-46),s(H-84); cy0=cy1-max(s(36)+len(_L)*s(47)+s(84)+(s(38) if PLACE else 0)+(s(36) if HDATE else 0),s(210))
+    # 21 Dec (Suyog): compact card so the photo (what the farmer holds) shows properly
+    _d=ImageDraw.Draw(img); tw=s(W-92-(250 if BOX else 120)); qf=F(700,28); _L=wrap(_d,QUOTE,qf,tw)
+    cx0,cx1,cy1=s(46),s(W-46),s(H-84)
+    cy0=cy1-max(s(26)+len(_L)*s(40)+s(50)+(s(30) if PLACE else 0)+(s(30) if HDATE else 0)+s(18),s(170))
     sh=Image.new('RGBA',(cx1-cx0+s(60),cy1-cy0+s(60)),(0,0,0,0))
-    ImageDraw.Draw(sh).rounded_rectangle([s(30),s(36),sh.width-s(30),sh.height-s(24)],radius=s(24),fill=(0,0,0,150))
+    ImageDraw.Draw(sh).rounded_rectangle([s(30),s(36),sh.width-s(30),sh.height-s(24)],radius=s(22),fill=(0,0,0,150))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(14))),(cx0-s(30),cy0-s(30)))
     d=ImageDraw.Draw(img)
-    d.rounded_rectangle([cx0,cy0,cx1,cy1],radius=s(24),fill=CREAM)
-    d.rounded_rectangle([cx0,cy0,cx0+s(14),cy1],radius=s(7),fill=(18,85,43))
-    d.text((cx0+s(40),cy0+s(2)),"“",font=F(800,104),fill=GOLD)
-    qf=F(700,32); y=cy0+s(34)
+    d.rounded_rectangle([cx0,cy0,cx1,cy1],radius=s(22),fill=CREAM)
+    d.rounded_rectangle([cx0,cy0,cx0+s(12),cy1],radius=s(6),fill=(18,85,43))
+    d.text((cx0+s(34),cy0-s(2)),"“",font=F(800,88),fill=GOLD)
+    y=cy0+s(26)
     for ln in _L:
-        d.text((cx0+s(104),y),ln,font=qf,fill=(18,85,43)); y+=s(47)
-    d.text((cx0+s(104),y+s(14)),NAME,font=F(800,29),fill=INK)
-    if PLACE: d.text((cx0+s(104),y+s(54)),PLACE,font=F(700,25),fill=(90,105,95))  # village on its own line below the name
-    if HDATE: d.text((cx0+s(104),y+s(54)+(s(36) if PLACE else 0)),"काढणी दिनांक: "+HDATE,font=F(700,25),fill=(90,105,95))
+        d.text((cx0+s(92),y),ln,font=qf,fill=(18,85,43)); y+=s(40)
+    d.text((cx0+s(92),y+s(10)),NAME,font=F(800,25),fill=INK); y+=s(10)+s(40)
+    if PLACE: d.text((cx0+s(92),y),PLACE,font=F(700,21),fill=(90,105,95)); y+=s(30)   # village on its own line below the name
+    if HDATE: d.text((cx0+s(92),y),"काढणी दिनांक: "+HDATE,font=F(700,21),fill=(90,105,95))
     if BOX:
-        bx,by,r=cx1-s(110),(cy0+cy1)//2,s(82)
-        d.ellipse([bx-r,by-r,bx+r,by+r],fill=(18,85,43)); d.ellipse([bx-r+s(7),by-r+s(7),bx+r-s(7),by+r-s(7)],outline=GOLD,width=s(2))
-        d.text((bx,by-s(12)),BOX,font=F(800,46),fill=GOLD,anchor='mm')
-        d.text((bx,by+s(30)),"बॉक्स",font=F(700,22),fill=CREAM,anchor='mm')
+        bx,by,r=cx1-s(92),(cy0+cy1)//2,s(68)
+        d.ellipse([bx-r,by-r,bx+r,by+r],fill=(18,85,43)); d.ellipse([bx-r+s(6),by-r+s(6),bx+r-s(6),by+r-s(6)],outline=GOLD,width=s(2))
+        d.text((bx,by-s(10)),BOX,font=F(800,38),fill=GOLD,anchor='mm')
+        d.text((bx,by+s(25)),"बॉक्स",font=F(700,19),fill=CREAM,anchor='mm')
     logo(img,badge=True,h=130); footer(img); save(img,out); print('saved',out)
 
 if __name__=='__main__':
