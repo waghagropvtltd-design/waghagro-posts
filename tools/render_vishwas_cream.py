@@ -19,9 +19,17 @@ def mr_date(s):
     dev=str.maketrans('0123456789','०१२३४५६७८९')
     return f"{str(dd).translate(dev)} {MR_MONTHS[mm-1]} {str(yy).translate(dev)}"
 
-def graded_photo(path, crop_bottom=140, focus=0.9, crop_top=0, main_only=False, full_color=False):
-    ph=Image.open(path).convert('RGB'); ph=ph.crop((0,crop_top,ph.width,ph.height-crop_bottom))
-    ph=ImageOps.fit(ph,(W*S,H*S),Image.LANCZOS,centering=(focus,0.4))
+def graded_photo(path, crop_bottom=140, focus=0.9, crop_top=0, main_only=False, full_color=False, lift=None):
+    ph=Image.open(path).convert('RGB')
+    if lift is not None:  # 21 Dec (Suyog): whole photo, no zoom; fit full width and slide it up so what the farmer holds sits above the card
+        sc=W*S/ph.width; full=ph.resize((W*S,round(ph.height*sc)),Image.LANCZOS)
+        canvas=full.resize((W*S,H*S)).filter(ImageFilter.GaussianBlur(30*S))   # soft fill if the slid photo leaves a gap at the bottom
+        m=Image.new('L',full.size,255); fh=160*S
+        for i in range(fh): ImageDraw.Draw(m).line([(0,full.height-1-i),(full.width,full.height-1-i)],fill=int(255*i/fh))
+        canvas.paste(full,(0,-int(lift*S)),m); ph=canvas   # feathered bottom edge, no hard seam
+    else:
+        ph=ph.crop((0,crop_top,ph.width,ph.height-crop_bottom))
+        ph=ImageOps.fit(ph,(W*S,H*S),Image.LANCZOS,centering=(focus,0.4))
     if full_color:  # 21 Dec (Suyog): whole photo in colour, simple and sober grade only, nothing cut out
         out=ImageEnhance.Contrast(ph).enhance(1.03)          # very light contrast
         out=ImageEnhance.Color(out).enhance(1.02)            # colours almost as shot
@@ -111,7 +119,7 @@ def render(info_path,out):
     QUOTE=info['quote'].strip('"“”'); NAME=info['name']; PLACE=info.get('village','')
     HDATE=mr_date(info.get('date','')) if info.get('show_date','yes').lower() not in ('no','false','0') else ''
     BOX=info.get('boxes','').translate(DEV)
-    img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)),int(info.get('crop_top',0)),info.get('main_only','').lower() in ('yes','true','1'),info.get('color','').lower()=='full')
+    img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)),int(info.get('crop_top',0)),info.get('main_only','').lower() in ('yes','true','1'),info.get('color','').lower()=='full',float(info['lift']) if info.get('lift') else None)
     fade(img,s(900),alpha=170)
     _d=ImageDraw.Draw(img); tw=s(W-92-(300 if BOX else 130)); _L=wrap(_d,QUOTE,F(700,32),tw)
     cx0,cx1,cy1=s(46),s(W-46),s(H-84); cy0=cy1-max(s(36)+len(_L)*s(47)+s(84)+(s(38) if PLACE else 0)+(s(36) if HDATE else 0),s(210))
