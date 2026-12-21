@@ -107,7 +107,7 @@ def render(info_path,out):
     img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)),int(info.get('crop_top',0)),info.get('main_only','').lower() in ('yes','true','1'),info.get('color','').lower()=='full')
     fade(img,s(900),alpha=170)
     _d=ImageDraw.Draw(img); tw=s(W-92-(300 if BOX else 130)); _L=wrap(_d,QUOTE,F(700,32),tw)
-    cx0,cx1,cy1=s(46),s(W-46),s(H-84); cy0=cy1-max(s(36)+len(_L)*s(47)+s(84),s(210))
+    cx0,cx1,cy1=s(46),s(W-46),s(H-84); cy0=cy1-max(s(36)+len(_L)*s(47)+s(84)+(s(38) if PLACE else 0),s(210))
     sh=Image.new('RGBA',(cx1-cx0+s(60),cy1-cy0+s(60)),(0,0,0,0))
     ImageDraw.Draw(sh).rounded_rectangle([s(30),s(36),sh.width-s(30),sh.height-s(24)],radius=s(24),fill=(0,0,0,150))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(14))),(cx0-s(30),cy0-s(30)))
@@ -118,7 +118,8 @@ def render(info_path,out):
     qf=F(700,32); y=cy0+s(34)
     for ln in _L:
         d.text((cx0+s(104),y),ln,font=qf,fill=(18,85,43)); y+=s(47)
-    d.text((cx0+s(104),y+s(14)),NAME+(", "+PLACE if PLACE else ""),font=F(800,29),fill=INK)
+    d.text((cx0+s(104),y+s(14)),NAME,font=F(800,29),fill=INK)
+    if PLACE: d.text((cx0+s(104),y+s(54)),PLACE,font=F(700,25),fill=(90,105,95))  # village on its own line below the name
     if BOX:
         bx,by,r=cx1-s(110),(cy0+cy1)//2,s(82)
         d.ellipse([bx-r,by-r,bx+r,by+r],fill=(18,85,43)); d.ellipse([bx-r+s(7),by-r+s(7),bx+r-s(7),by+r-s(7)],outline=GOLD,width=s(2))

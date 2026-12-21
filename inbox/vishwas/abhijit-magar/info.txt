@@ -4,6 +4,6 @@ name: अभिजीत नारायण मगर
 village: निमगाव
 boxes: 2472
 date: 20.12.2026
-crop_top: 300
+crop_top: 400
 color: full
 focus: 0.3
