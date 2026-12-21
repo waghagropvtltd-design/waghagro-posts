@@ -29,5 +29,5 @@ jobs:
         run: |
           git config user.name "Wagh Agro Bot"
           git config user.email "bot@waghagro-posts.invalid"
-          git add -A inbox fetch || true
+          git add -A inbox fetch posts || true
           git diff --cached --quiet || (git commit -m "Fetch images" && git push)
