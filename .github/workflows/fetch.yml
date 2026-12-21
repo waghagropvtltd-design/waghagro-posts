@@ -1,0 +1,33 @@
+name: Fetch images (Canva bridge)
+# A session commits fetch/<name>.json = {"url": "<Canva export / any https image URL>", "save_as": "inbox/canva/<file>.png"}
+# This job downloads each URL into save_as, deletes the job file, and commits. The session then git-pulls the image.
+on:
+  push:
+    paths: ["fetch/*.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fetch
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          shopt -s nullglob
+          for j in fetch/*.json; do
+            url=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['url'])" "$j")
+            out=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['save_as'])" "$j")
+            mkdir -p "$(dirname "$out")"
+            if curl -fsSL --max-time 120 -o "$out" "$url"; then echo "ok $out"; else echo "FAILED $j"; echo failed > "${out}.FAILED"; fi
+            git rm -q "$j"
+          done
+      - name: Commit
+        run: |
+          git config user.name "Wagh Agro Bot"
+          git config user.email "bot@waghagro-posts.invalid"
+          git add -A inbox fetch || true
+          git diff --cached --quiet || (git commit -m "Fetch images" && git push)
