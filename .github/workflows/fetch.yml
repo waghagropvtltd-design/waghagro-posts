@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Pillow (for optional resize)
+        run: pip install --quiet pillow
       - name: Download
         run: |
           shopt -s nullglob
@@ -22,7 +24,13 @@ jobs:
             url=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['url'])" "$j")
             out=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['save_as'])" "$j")
             mkdir -p "$(dirname "$out")"
-            if curl -fsSL --max-time 120 -o "$out" "$url"; then echo "ok $out"; else echo "FAILED $j"; echo failed > "${out}.FAILED"; fi
+            ms=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('max_side',0))" "$j")
+            if curl -fsSL --max-time 300 -o "$out" "$url"; then echo "ok $out"
+              # optional: shrink very large images (e.g. Canva 4x upscale) to max_side px, saved as high-quality JPEG bytes in the given path
+              if [ "$ms" != "0" ]; then python3 -c "
+from PIL import Image;import sys
+im=Image.open(sys.argv[1]).convert('RGB');im.thumbnail((int(sys.argv[2]),int(sys.argv[2])),Image.LANCZOS);im.save(sys.argv[1],'JPEG',quality=95)" "$out" "$ms"; fi
+            else echo "FAILED $j"; echo failed > "${out}.FAILED"; fi
             git rm -q "$j"
           done
       - name: Commit
