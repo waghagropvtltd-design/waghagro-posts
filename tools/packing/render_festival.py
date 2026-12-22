@@ -43,9 +43,12 @@ def make(path,CW,CH,out,date,title_y,top_h,tag=None,occasion='',greet=('',''),li
     src=Image.open(path); src=ImageOps.exif_transpose(src)
     landscape=src.width>src.height*1.05
     if not landscape:   # vertical: full height, centred
-        ph=fit_photo(path,W2,H2); x=(W2-ph.width)//2
-        sh=Image.new('RGBA',(ph.width+s(90),H2),(0,0,0,0)); ImageDraw.Draw(sh).rectangle([s(45),0,ph.width+s(45),H2],fill=(0,0,0,190))
-        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(22))),(x-s(45),0)); img.paste(ph,(x,0))
+        # 22 Dec: feed post photo a bit smaller and sitting low, so the greeting text stays above faces
+        k=0.86 if CH==1350 else 1.0
+        ph=fit_photo(path,int(W2*k),int(H2*k)); x=(W2-ph.width)//2; py=H2-ph.height
+        sh=Image.new('RGBA',(ph.width+s(90),H2),(0,0,0,0)); ImageDraw.Draw(sh).rectangle([s(45),py,ph.width+s(45),H2],fill=(0,0,0,190))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(22))),(x-s(45),0))
+        img.paste(ph,(x,py),soft_edges(ph,s(120),0) if py>0 else None)
     else:               # horizontal: full width, sits under the headline block
         ph=fit_photo(path,W2,H2); text_bottom=s(title_y+460)
         free=H2-s(150)-text_bottom                      # space between text and footer
