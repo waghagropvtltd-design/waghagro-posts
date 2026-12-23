@@ -122,27 +122,36 @@ def render(info_path,out):
     img=graded_photo(os.path.join(base_dir,info['photo']),int(info.get('crop_bottom',0)),float(info.get('focus',0.5)),int(info.get('crop_top',0)),info.get('main_only','').lower() in ('yes','true','1'),info.get('color','').lower()=='full',float(info['lift']) if info.get('lift') else None)
     fade(img,s(900),alpha=170)
     # 21 Dec (Suyog): compact card so the photo (what the farmer holds) shows properly
-    _d=ImageDraw.Draw(img); tw=s(W-92-(250 if BOX else 120)); qf=F(700,28); _L=wrap(_d,QUOTE,qf,tw)
+    COMPACT=info.get('layout','').lower()=='compact'   # 24 Dec (Suyog): smaller card, village + date on one line, more of the farmer visible
+    qsz,qlh,r0=(26,36,s(58)) if COMPACT else (28,40,s(68))
+    _d=ImageDraw.Draw(img); tw=s(W-92-(230 if COMPACT else 250) if BOX else W-92-120); qf=F(700,qsz); _L=wrap(_d,QUOTE,qf,tw)
     cx0,cx1,cy1=s(46),s(W-46),s(H-84)
-    cy0=cy1-max(s(26)+len(_L)*s(40)+s(50)+(s(30) if PLACE else 0)+(s(30) if HDATE else 0)+s(18),s(170))
+    meta=[]
+    if COMPACT:
+        line=" • ".join(x for x in [PLACE,("काढणी: "+HDATE) if HDATE else ""] if x)
+        if line: meta=[line]
+    else:
+        if PLACE: meta.append(PLACE)
+        if HDATE: meta.append("काढणी दिनांक: "+HDATE)
+    top_pad=s(20) if COMPACT else s(26)
+    cy0=cy1-max(top_pad+len(_L)*s(qlh)+s(46 if COMPACT else 50)+len(meta)*s(30)+s(14 if COMPACT else 18),s(150 if COMPACT else 170))
     sh=Image.new('RGBA',(cx1-cx0+s(60),cy1-cy0+s(60)),(0,0,0,0))
     ImageDraw.Draw(sh).rounded_rectangle([s(30),s(36),sh.width-s(30),sh.height-s(24)],radius=s(22),fill=(0,0,0,150))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(14))),(cx0-s(30),cy0-s(30)))
     d=ImageDraw.Draw(img)
     d.rounded_rectangle([cx0,cy0,cx1,cy1],radius=s(22),fill=CREAM)
     d.rounded_rectangle([cx0,cy0,cx0+s(12),cy1],radius=s(6),fill=(18,85,43))
-    d.text((cx0+s(34),cy0-s(2)),"“",font=F(800,88),fill=GOLD)
-    y=cy0+s(26)
+    d.text((cx0+s(34),cy0-s(2)),"“",font=F(800,80 if COMPACT else 88),fill=GOLD)
+    y=cy0+top_pad
     for ln in _L:
-        d.text((cx0+s(92),y),ln,font=qf,fill=(18,85,43)); y+=s(40)
-    d.text((cx0+s(92),y+s(10)),NAME,font=F(800,25),fill=INK); y+=s(10)+s(40)
-    if PLACE: d.text((cx0+s(92),y),PLACE,font=F(700,21),fill=(90,105,95)); y+=s(30)   # village on its own line below the name
-    if HDATE: d.text((cx0+s(92),y),"काढणी दिनांक: "+HDATE,font=F(700,21),fill=(90,105,95))
+        d.text((cx0+s(92),y),ln,font=qf,fill=(18,85,43)); y+=s(qlh)
+    d.text((cx0+s(92),y+s(8)),NAME,font=F(800,25),fill=INK); y+=s(8)+s(40)
+    for m in meta: d.text((cx0+s(92),y),m,font=F(700,21),fill=(90,105,95)); y+=s(30)
     if BOX:
-        bx,by,r=cx1-s(92),(cy0+cy1)//2,s(68)
+        r=r0; bx,by=cx1-s(30)-r,(cy0+cy1)//2
         d.ellipse([bx-r,by-r,bx+r,by+r],fill=(18,85,43)); d.ellipse([bx-r+s(6),by-r+s(6),bx+r-s(6),by+r-s(6)],outline=GOLD,width=s(2))
-        d.text((bx,by-s(10)),BOX,font=F(800,38),fill=GOLD,anchor='mm')
-        d.text((bx,by+s(25)),"बॉक्स",font=F(700,19),fill=CREAM,anchor='mm')
+        d.text((bx,by-s(9)),BOX,font=F(800,34 if COMPACT else 38),fill=GOLD,anchor='mm')
+        d.text((bx,by+s(22)),"बॉक्स",font=F(700,18 if COMPACT else 19),fill=CREAM,anchor='mm')
     logo(img,badge=True,h=130); footer(img); save(img,out); print('saved',out)
 
 if __name__=='__main__':
