@@ -148,6 +148,22 @@ class Slide:
             d.rounded_rectangle([M, by, M + max(s(30), int((R - M) * v / maxv)), by + s(30)], radius=s(15), fill=col)
             self.y = by + s(62)
         self.y += s(8); return self
+    def vsbars(self, left, right, rows):
+        """Approved slide-2 comparison (23 Dec 2026): per metric two horizontal bars, country name before each bar.
+        rows: (label, left_num, right_num, left_text, right_text, left_year, right_year). left = India (green), right = other (blue)"""
+        d, T = self.d, self.t; nf = F(800, 28); lw = int(max(d.textlength(left, font=nf), d.textlength(right, font=nf))) + s(22)
+        for lab, a, b, at, bt, ay, by_ in rows:
+            d.text((M, self.y), lab, font=F(800, 30), fill=T["text"]); self.y += s(50)
+            mx = max(a, b); x0 = M + lw; full = R - x0 - s(230)
+            for name, v, t, yr, col in ((left, a, at, ay, GREEN), (right, b, bt, by_, BLUE)):
+                d.text((M, self.y + s(20)), name, font=nf, fill=col, anchor="lm")
+                w = max(s(14), int(full * v / mx))
+                d.rounded_rectangle([x0, self.y, x0 + w, self.y + s(40)], radius=s(10), fill=col)
+                vf = F(800, 34); d.text((x0 + w + s(14), self.y + s(20)), t, font=vf, fill=col, anchor="lm")
+                d.text((x0 + w + s(24) + d.textlength(t, font=vf), self.y + s(22)), yr, font=F(400, 19), fill=T["muted"], anchor="lm")
+                self.y += s(52)
+            self.y += s(26)
+        return self
     def vs(self, left, right, rows):
         """rows: (label, left_value, right_value). left = India (green), right = other (blue)"""
         d, T = self.d, self.t; mid = W // 2; cw = (R - M - s(20)) // 2
