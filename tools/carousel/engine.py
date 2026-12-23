@@ -152,17 +152,23 @@ class Slide:
         """Approved slide-2 comparison (23 Dec 2026): per metric two horizontal bars, country name before each bar.
         rows: (label, left_num, right_num, left_text, right_text, left_year, right_year). left = India (green), right = other (blue)"""
         d, T = self.d, self.t; nf = F(800, 28); lw = int(max(d.textlength(left, font=nf), d.textlength(right, font=nf))) + s(22)
-        for lab, a, b, at, bt, ay, by_ in rows:
-            d.text((M, self.y), lab, font=F(800, 30), fill=T["text"]); self.y += s(50)
-            mx = max(a, b); x0 = M + lw; full = R - x0 - s(230)
+        TRACK = {GREEN: (226, 236, 226), BLUE: (224, 231, 242)}
+        for i, (lab, a, b, at, bt, ay, by_) in enumerate(rows):
+            d.rounded_rectangle([M, self.y + s(8), M + s(8), self.y + s(36)], radius=s(4), fill=GOLD)
+            d.text((M + s(22), self.y), lab, font=F(800, 30), fill=T["text"]); self.y += s(50)
+            mx = max(a, b); x0 = M + lw; full = R - x0 - s(255); bh = s(42)
             for name, v, t, yr, col in ((left, a, at, ay, GREEN), (right, b, bt, by_, BLUE)):
-                d.text((M, self.y + s(20)), name, font=nf, fill=col, anchor="lm")
-                w = max(s(14), int(full * v / mx))
-                d.rounded_rectangle([x0, self.y, x0 + w, self.y + s(40)], radius=s(10), fill=col)
-                vf = F(800, 34); d.text((x0 + w + s(14), self.y + s(20)), t, font=vf, fill=col, anchor="lm")
-                d.text((x0 + w + s(24) + d.textlength(t, font=vf), self.y + s(22)), yr, font=F(400, 19), fill=T["muted"], anchor="lm")
-                self.y += s(52)
-            self.y += s(26)
+                d.text((M, self.y + bh / 2), name, font=nf, fill=col, anchor="lm")
+                d.rounded_rectangle([x0, self.y, x0 + full, self.y + bh], radius=bh // 2, fill=TRACK[col])
+                w = max(bh, int(full * v / mx))
+                d.rounded_rectangle([x0, self.y, x0 + w, self.y + bh], radius=bh // 2, fill=col)
+                vf = F(800, 34); tx = x0 + full + s(16)
+                d.text((tx, self.y + bh / 2 - s(1)), t, font=vf, fill=col, anchor="lm")
+                d.text((tx + d.textlength(t, font=vf) + s(8), self.y + bh / 2 + s(1)), yr, font=F(400, 17), fill=T["muted"], anchor="lm")
+                self.y += bh + s(14)
+            self.y += s(14)
+            if i < len(rows) - 1:
+                d.rectangle([M, self.y, R, self.y + s(2)], fill=(230, 224, 206)); self.y += s(22)
         return self
     def vs(self, left, right, rows):
         """rows: (label, left_value, right_value). left = India (green), right = other (blue)"""
