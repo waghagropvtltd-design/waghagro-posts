@@ -7,3 +7,4 @@ date: 24.12.2026
 lift: 0
 color: full
 focus: 0.3
+meta: oneline

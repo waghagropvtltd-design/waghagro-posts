@@ -130,6 +130,9 @@ def render(info_path,out):
     if COMPACT:
         line=" • ".join(x for x in [PLACE,("काढणी: "+HDATE) if HDATE else ""] if x)
         if line: meta=[line]
+    elif info.get('meta','').lower()=='oneline':   # 24 Dec (Suyog): "महाळुंग, काढणी दिनांक: ..." on one line, regular sizes
+        line=", ".join(x for x in [PLACE,("काढणी दिनांक: "+HDATE) if HDATE else ""] if x)
+        if line: meta=[line]
     else:
         if PLACE: meta.append(PLACE)
         if HDATE: meta.append("काढणी दिनांक: "+HDATE)
