@@ -1,0 +1,9 @@
+{
+  "template": "script",
+  "run": [
+    ["tools/carousel/day_2026_12_26.py", "posts/2026-12-26"],
+    ["tools/story/story_card.py", "posts/2026-12-26/jag-denmark-1.png", "posts/2026-12-26/jag-denmark_story.png", "जगात सर्वात जास्त दूध आपलं, पण एक गाय तिप्पट दूध देते डेन्मार्कमध्ये!"],
+    ["tools/story/story_card.py", "posts/2026-12-26/fact-suryaphool.png", "posts/2026-12-26/fact-suryaphool_story.png", "फुललेलं सूर्यफूल सूर्यामागे फिरतच नाही, ते दिवसभर पूर्वेकडेच पाहतं!"]
+  ],
+  "post": "posts/2026-12-26/jag-denmark-1.png"
+}
