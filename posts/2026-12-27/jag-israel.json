@@ -1,0 +1,9 @@
+{
+  "template": "script",
+  "run": [
+    ["tools/carousel/day_2026_12_27.py", "posts/2026-12-27"],
+    ["tools/story/story_card.py", "posts/2026-12-27/jag-israel-1.png", "posts/2026-12-27/jag-israel_story.png", "वाळवंटात शेती करणारा छोटा देश, पण सांडपाणीही शेतीला वापरतो इस्रायल!"],
+    ["tools/story/story_card.py", "posts/2026-12-27/fact-kobi.png", "posts/2026-12-27/fact-kobi_story.png", "कोबी, फ्लॉवर, ब्रोकोली आणि नवलकोल, चारही भाज्या एकाच जंगली रोपापासून आल्या!"]
+  ],
+  "post": "posts/2026-12-27/jag-israel-1.png"
+}
