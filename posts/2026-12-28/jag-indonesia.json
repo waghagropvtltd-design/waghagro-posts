@@ -1,0 +1,9 @@
+{
+  "template": "script",
+  "run": [
+    ["tools/carousel/day_2026_12_28.py", "posts/2026-12-28"],
+    ["tools/story/story_card.py", "posts/2026-12-28/jag-indonesia-1.png", "posts/2026-12-28/jag-indonesia_story.png", "आपल्या घरातल्या दर १० लिटर तेलापैकी जवळपास ६ लिटर परदेशी, मोठा पुरवठादार इंडोनेशिया!"],
+    ["tools/story/story_card.py", "posts/2026-12-28/fact-dhag.png", "posts/2026-12-28/fact-dhag_story.png", "डोक्यावरचा एक साधा पांढरा ढग सुमारे ५०० टन पाणी घेऊन तरंगतो!"]
+  ],
+  "post": "posts/2026-12-28/jag-indonesia-1.png"
+}
