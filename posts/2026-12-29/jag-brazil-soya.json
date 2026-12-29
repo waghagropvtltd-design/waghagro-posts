@@ -1,0 +1,9 @@
+{
+  "template": "script",
+  "run": [
+    ["tools/carousel/day_2026_12_29.py", "posts/2026-12-29"],
+    ["tools/story/story_card.py", "posts/2026-12-29/jag-brazil-soya-1.png", "posts/2026-12-29/jag-brazil-soya_story.png", "तेच सोयाबीन, पण हेक्टरी उत्पादन भारत १.२ टन, ब्राझील ३.६ टन!"],
+    ["tools/story/story_card.py", "posts/2026-12-29/fact-maka.png", "posts/2026-12-29/fact-maka_story.png", "मक्याचं कणीस माणसाशिवाय स्वतःहून उगवूच शकत नाही!"]
+  ],
+  "post": "posts/2026-12-29/jag-brazil-soya-1.png"
+}
