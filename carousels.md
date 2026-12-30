@@ -29,7 +29,7 @@
 4. द्राक्ष निर्यात: भारत vs चिली ✔ (24 Dec 2026, https://www.instagram.com/p/DhUdTXHDbv9/)
 5. डाळिंब: भारत vs स्पेन ✔ (25 Dec 2026, केले भारत vs तुर्कस्तान, कारण स्पेन फक्त ४०-५० हजार टन; https://www.instagram.com/p/DhXCIpojxNU/)
 6. दूध: प्रति गाय उत्पादन, भारत vs न्यूझीलंड / डेन्मार्क ✔ (26 Dec 2026, भारत vs डेन्मार्क; https://www.instagram.com/p/DhaFUjfJVap/)
-7. ठिबक सिंचन: भारत vs इस्रायल
+7. ठिबक सिंचन: भारत vs इस्रायल ✔ (30 Dec 2026, https://www.instagram.com/p/Dhj6H3oCQoA/)
 8. खाद्यतेल आयात: भारत vs इंडोनेशिया / मलेशिया
 9. सोयाबीन उत्पादकता: भारत vs ब्राझील ✔ (29 Dec 2026, https://www.instagram.com/p/DhheKQDjfoC/)
 10. कापूस उत्पादकता: भारत vs ऑस्ट्रेलिया
