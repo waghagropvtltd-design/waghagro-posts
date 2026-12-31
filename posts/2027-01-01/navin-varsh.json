@@ -1,5 +1,6 @@
 {
   "template": "script",
+  "note": "approved by Suyog 31 Dec 2026, full toran + logo top right",
   "run": [
     ["tools/festival/newyear_2027.py", "posts/2027-01-01/navin-varsh_post.png"],
     ["tools/story/story_card.py", "posts/2027-01-01/navin-varsh_post.png", "posts/2027-01-01/navin-varsh_cardstory.png", "नवीन वर्षाच्या सर्व शेतकरी बांधवांना हार्दिक शुभेच्छा!"],
