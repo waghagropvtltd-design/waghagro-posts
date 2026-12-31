@@ -51,7 +51,7 @@ def leaf(x,y,L,ang):
     mx,my=(x+tx)/2,(y+ty)/2
     gd.polygon([(x,y),(mx+nx,my+ny),(tx,ty),(mx-nx,my-ny)],fill=(46,120,40,255))
     gd.line([(x,y),(tx,ty)],fill=(90,160,60,255),width=s(2))
-spans=[(-s(40),s(290)),(s(290),s(620)),(s(620),s(880))]
+spans=[(-s(40),s(290)),(s(290),s(620)),(s(620),s(950)),(s(950),s(1120))]
 cols=[(255,140,0),(255,190,20)]
 for (x0,x1) in spans:
     sag=s(70); n=12
@@ -60,7 +60,7 @@ for (x0,x1) in spans:
     mx=(x0+x1)/2
     for k,dx in enumerate([-s(20),0,s(20)]): leaf(mx+dx,s(6)+sag+s(10),s(55),90+(k-1)*18)
 # hanging strings at joints
-for x in [s(290),s(620),s(880)]:
+for x in [s(290),s(620),s(950)]:
     for j in range(5): marigold(x,s(20)+j*s(30),s(15),cols[j%2])
     leaf(x,s(170),s(45),90)
 sh=gar.copy(); sh=Image.merge('RGBA',(*Image.new('RGB',gar.size,(0,0,0)).split(),gar.split()[3].point(lambda v:v*0.55)))
