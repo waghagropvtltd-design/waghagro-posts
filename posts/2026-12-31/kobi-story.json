@@ -1,0 +1,7 @@
+{
+  "template": "script",
+  "run": [
+    ["tools/story/story_card.py", "posts/2026-12-31/fact-kobi.png", "posts/2026-12-31/fact-kobi_story.png", "कोबी, फ्लॉवर, ब्रोकोली आणि नवलकोल, चारही भाज्या एकाच जंगली रोपापासून!"]
+  ],
+  "post": "posts/2026-12-31/fact-kobi_story.png"
+}
