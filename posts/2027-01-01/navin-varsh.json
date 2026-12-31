@@ -1,7 +1,7 @@
 {
   "template": "script",
   "run": [
-    ["tools/packing/render_festival.py", "inbox/packing/2026-12-21/p1.jpg", "posts/2027-01-01/navin-varsh", "नवीन वर्ष • १ जानेवारी २०२७", "नवीन वर्षाच्या|हार्दिक शुभेच्छा!", "२०२७ मध्ये तुमच्या बागेत भरघोस घड/आणि तुमच्या कष्टाला योग्य भाव मिळो!"],
+    ["tools/festival/newyear_2027.py", "posts/2027-01-01/navin-varsh_post.png"],
     ["tools/story/story_card.py", "posts/2027-01-01/navin-varsh_post.png", "posts/2027-01-01/navin-varsh_cardstory.png", "नवीन वर्षाच्या सर्व शेतकरी बांधवांना हार्दिक शुभेच्छा!"],
     ["tools/story/story_card.py", "posts/2026-12-31/fact-kobi.png", "posts/2026-12-31/fact-kobi_story.png", "कोबी, फ्लॉवर, ब्रोकोली आणि नवलकोल, चारही भाज्या एकाच जंगली रोपापासून!"]
   ],
