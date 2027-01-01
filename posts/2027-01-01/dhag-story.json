@@ -1,0 +1,8 @@
+{
+  "template": "script",
+  "note": "card story for the 1 Jan 2027 cloud fact (approved OK 2)",
+  "run": [
+    ["tools/story/story_card.py", "posts/2027-01-01/fact-dhag.png", "posts/2027-01-01/fact-dhag_story.png", "डोक्यावरचा एक साधा पांढरा ढग ५०० टन पाणी घेऊन तरंगतो! ☁️"]
+  ],
+  "post": "posts/2027-01-01/fact-dhag_story.png"
+}
