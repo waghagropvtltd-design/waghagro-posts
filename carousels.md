@@ -32,7 +32,7 @@
 7. ठिबक सिंचन: भारत vs इस्रायल ✔ (30 Dec 2026, https://www.instagram.com/p/Dhj6H3oCQoA/)
 8. खाद्यतेल आयात: भारत vs इंडोनेशिया / मलेशिया ✔ (31 Dec 2026, भारत vs इंडोनेशिया; https://www.instagram.com/p/DhmtpRqDpwc/)
 9. सोयाबीन उत्पादकता: भारत vs ब्राझील ✔ (29 Dec 2026, https://www.instagram.com/p/DhheKQDjfoC/)
-10. कापूस उत्पादकता: भारत vs ऑस्ट्रेलिया
+10. कापूस उत्पादकता: भारत vs ऑस्ट्रेलिया ✔ (2 Jan 2027, https://www.instagram.com/p/Dhrn6QPF8GO/)
 11. टिश्यू कल्चर रोपं: भारत vs नेदरलँड्स / चीन
 12. खत वापर (किलो/हेक्टर, N:P:K): भारत vs चीन
 13. पेरू: भारत vs थायलंड
